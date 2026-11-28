@@ -1,0 +1,77 @@
+NOTICE
+======
+
+Scope of the MIT licence, and the terms carried by everything this project
+depends on or derives from. The MIT grant in LICENSE is deliberately narrow;
+this file says what it does and does not reach.
+
+
+WHAT THE MIT LICENCE COVERS
+---------------------------
+
+The code and the written record authored in this repository:
+
+    src/                the detlab package
+    scripts/            data preparation, training, evaluation and check scripts
+    configs/            model configs, split membership, band statistics
+    docker/             image definitions and environment lock
+    docs/               the locked specs and their addenda
+    README.md
+
+
+WHAT IT DOES NOT COVER
+----------------------
+
+**The SpaceNet 6 dataset, and anything derived from it.**
+
+    The SpaceNet Dataset by SpaceNet Partners is licensed under a Creative
+    Commons Attribution-ShareAlike 4.0 International License.
+    https://creativecommons.org/licenses/by-sa/4.0/
+
+    Shermeyer, J., Hogan, D., Brown, J., Van Etten, A., Weir, N., Pacifici, F.,
+    Haensch, R., Bastidas, A., Soenen, S., Bacastow, T., & Lewis, R. (2020).
+    SpaceNet 6: Multi-Sensor All Weather Mapping Dataset. arXiv:2004.06500.
+
+ShareAlike is not waived by the MIT grant on the code. Material derived from
+the dataset carries attribution and the ShareAlike obligation independently of
+anything in LICENSE: converted label files, exported prediction vectors,
+overlay rasters, and any figure rendered from the imagery.
+
+Three tracked files describe the dataset rather than reproduce it, and are
+listed so nothing is implicit:
+
+    configs/spacenet6_split.json          tile names per split, and the 12 val
+                                          Building_IDs the scoring ignores
+    configs/spacenet6_tuning_split.json   tile names per split, and 6 tune
+                                          Building_IDs
+    configs/spacenet6_band_stats.json     per-band means and standard
+                                          deviations over the training tiles
+
+They are attributed to SpaceNet 6 as above. No imagery, footprint geometry or
+converted label file is tracked; those are regenerated from the source data by
+the scripts.
+
+**Trained model weights.** Weights trained on SpaceNet 6 are a derivative of
+CC BY-SA material. None are tracked here, and releasing them would carry the
+ShareAlike obligation with them.
+
+**Third-party software and weights.** None are vendored; all are fetched at
+build or run time.
+
+    detectron2 (Meta)                           Apache-2.0
+    Mask2Former (Meta), commit 9b0651c6         MIT; portions under separate
+                                                terms: Swin-Transformer-Semantic-
+                                                Segmentation MIT, Deformable-DETR
+                                                Apache-2.0
+    Mask2Former COCO instance weights,          from the Mask2Former model zoo
+      Swin-T, model_final_86143f.pkl
+    detectron2 model zoo, mask_rcnn_R_50_FPN_3x Apache-2.0
+    PyTorch 2.5.1 and the pytorch/pytorch       BSD-3-Clause
+      CUDA base image
+    pycocotools, rasterio, shapely, pyproj,     BSD / MIT / Apache-2.0; see
+      OpenCV, numpy                             docker/environment.lock.txt
+
+**Shared code.** src/detlab/trainer.py, wandb_writer.py, wandb_registry.py,
+spacenet_f1.py and datasets/geojson_to_coco.py are copied from
+github.com/benjbritton/geoai-detection, by the same author under the same MIT
+licence. geojson_to_coco.py here adds an optional ids_out argument.
