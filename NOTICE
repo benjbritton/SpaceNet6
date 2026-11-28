@@ -51,6 +51,22 @@ They are attributed to SpaceNet 6 as above. No imagery, footprint geometry or
 converted label file is tracked; those are regenerated from the source data by
 the scripts.
 
+Four figures rendered from the dataset are tracked, and are not covered by the
+MIT grant:
+
+    posts/figures/fig_sn6_tile.png    one validation tile: optical, SAR
+                                      composite, labelled footprints
+    posts/figures/fig_sn6_pols.png    the same tile's four SAR bands
+    posts/figures/fig_sn6_looks.png   the same ground in a north-looking and a
+                                      south-looking SAR strip
+    posts/figures/fig_sn6_arms.png    each arm's predictions on the tile,
+                                      drawn over the optical image
+
+They are adapted from SpaceNet 6 imagery and labels (cropped, contrast-
+stretched, composited and overlaid with footprint and prediction outlines),
+are attributed as above, and are licensed under CC BY-SA 4.0. Each carries the
+attribution in its own caption line.
+
 **Trained model weights.** Weights trained on SpaceNet 6 are a derivative of
 CC BY-SA material. None are tracked here, and releasing them would carry the
 ShareAlike obligation with them.
