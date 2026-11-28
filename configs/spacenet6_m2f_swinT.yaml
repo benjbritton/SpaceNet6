@@ -1,0 +1,65 @@
+# SpaceNet 6 (Rotterdam) building instances -- Mask2Former, Swin-T.
+#
+# Applied ON TOP OF detlab.models.swin_nch.m2f_cfg(sensor), which is
+# Mask2Former's maskformer2_swin_tiny_bs16_50ep.yaml plus what the input
+# requires (N-channel backbone, PIXEL_MEAN 0 / STD 1, one class). Only deltas
+# for this dataset live here, so the base stays traceable to upstream.
+# Optimizer and LR schedule are Mask2Former's own (its train_net.Trainer):
+# AdamW, weight decay 0.05, backbone LR x0.1, full-model gradient clipping 0.01.
+
+DATASETS:
+  TRAIN: ("spacenet6_train",)
+  TEST: ("spacenet6_val",)
+
+DATALOADER:
+  NUM_WORKERS: 8
+  # 107 of 2,349 training tiles have no buildings. They are negatives, not
+  # noise; detectron2 drops them unless this is False.
+  FILTER_EMPTY_ANNOTATIONS: False
+
+MODEL:
+  MASK_FORMER:
+    # Mask2Former finds at most one object per query; its default is 100.
+    # Non-crowd buildings per tile: train p99 302, max 419; val p99 380,
+    # max 447. At 100 queries 29.7% of train and 40.0% of val buildings are
+    # unreachable; at 300, 0.75% and 3.06%; at 500, none.
+    # Measured cost (scripts/spacenet6_query_probe.py, batch 2): random tiles
+    # 16.0 GB allocated, 0.84 s/iter; the densest tiles 19.3 GB allocated,
+    # 27.1 GB reserved, 3.03 s/iter (spills past 24.5 GB on rare dense batches).
+    NUM_OBJECT_QUERIES: 500
+
+TEST:
+  # Mask2Former returns at most this many instances per image; default 100.
+  DETECTIONS_PER_IMAGE: 500
+  EVAL_PERIOD: 2350          # every 2 epochs at batch 2 (1,175 iters/epoch)
+
+SOLVER:
+  # Batch 4 does not fit: at 100 queries the densest tiles already reserve
+  # 27.0 GB, and random tiles at 300 queries 27.8 GB.
+  IMS_PER_BATCH: 2
+  # Mask2Former's 1e-4 at batch 16, kept rather than scaled down. Not tuned.
+  BASE_LR: 0.0001
+  # Provisional: 20 epochs. Steps at Mask2Former's own fractions of its
+  # schedule (327778/368750 = 0.889, 355092/368750 = 0.963).
+  MAX_ITER: 23500
+  STEPS: (20890, 22630)
+  CHECKPOINT_PERIOD: 2350
+  AMP:
+    ENABLED: True            # Mask2Former's recipe: fp16 with a grad scaler
+
+INPUT:
+  # Native 900 px tiles, no rescale; padded to 928 (SIZE_DIVISIBILITY 32).
+  MIN_SIZE_TRAIN: (900,)
+  MAX_SIZE_TRAIN: 900
+  MIN_SIZE_TEST: 900
+  MAX_SIZE_TEST: 900
+  # Horizontal only. A vertical flip reverses the SAR look direction that the
+  # rotate180 step aligned; SpaceNet6Mapper raises on it.
+  RANDOM_FLIP: "horizontal"
+  MASK_FORMAT: "bitmask"
+
+# Training RNG only, set explicitly by the script (cfg.SEED alone is inert).
+# NOT the split, which is fixed in configs/spacenet6_split.json.
+SEED: 0
+
+OUTPUT_DIR: "outputs/spacenet6_m2f_swinT"

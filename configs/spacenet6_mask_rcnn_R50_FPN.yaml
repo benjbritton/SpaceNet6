@@ -1,0 +1,40 @@
+# SpaceNet 6 (Rotterdam) optical -- Mask R-CNN R50-FPN, the SpaceNet 2 recipe.
+#
+# A check on arm 1 (Mask2Former Swin-T, val F1 0.382): if this recipe scores much
+# higher on the same data, split and evaluator, the gap lies in the Mask2Former
+# setup rather than in its LR schedule.
+#
+# Applied ON TOP OF configs/spacenet2_mask_rcnn_R50_FPN.yaml (itself on top of
+# the model-zoo mask_rcnn_R_50_FPN_3x). Only what SpaceNet 6 forces lives here;
+# batch 16, LR 0.02, warmup 1000, ROI batch 512, AMP and the default input
+# sizes (640-800 train, 800 test) come from the SpaceNet 2 recipe unchanged.
+# Three changes, approved 2026-11-24:
+#   1. 20 epochs, matching arm 1, with the steps at the SN2 fractions.
+#   2. 500 detections per image (SN2 used the default 100).
+#   3. Input scale x57.4 -- set in the script, not here; see INPUT SCALE there.
+# Plus the SN6 data path shared with arm 1: datasets, horizontal-only flips.
+
+DATASETS:
+  TRAIN: ("spacenet6_train",)
+  TEST: ("spacenet6_val",)
+
+SOLVER:
+  # 2,349 tiles / 16 = 146.8 iters per epoch; 20 epochs = 2,940 iters (arm 1
+  # ran 20 epochs). The SN2 recipe's 6,000 would be 41 epochs here. Steps at
+  # the SN2 fractions 4000/6000 and 5500/6000.
+  MAX_ITER: 2940
+  STEPS: (1960, 2695)
+  CHECKPOINT_PERIOD: 980
+
+TEST:
+  # Non-crowd buildings per tile reach 419 (train) and 447 (val); arm 1 used
+  # 500 queries. The SN2 recipe kept detectron2's 100.
+  DETECTIONS_PER_IMAGE: 500
+  EVAL_PERIOD: 980           # three points: 980, 1960 (first LR drop), 2940
+
+INPUT:
+  # Horizontal only: a vertical flip reverses the SAR look direction that the
+  # rotate180 step aligned. SpaceNet6Mapper raises on it. Same for every arm.
+  RANDOM_FLIP: "horizontal"
+
+OUTPUT_DIR: "outputs/spacenet6_mrcnn_r50fpn"
