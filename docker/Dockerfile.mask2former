@@ -1,0 +1,45 @@
+# Mask2Former on top of the FA26 detectron2 image, for the SpaceNet 6 arms.
+#
+#   docker build -t m2/detectron2-m2f:cu124-torch251 -f docker/Dockerfile.mask2former docker/
+#   IMAGE=m2/detectron2-m2f:cu124-torch251 bash scripts/run.sh ...
+#
+# A layer on m2/detectron2:cu124-torch251 rather than an edit to
+# Dockerfile.detectron2, so every result produced with the base image stays
+# reproducible with exactly that image. The base keeps the torch 2.5.1 /
+# CUDA 12.4 pin, the numpy<2 constraint (PIP_CONSTRAINT is inherited) and the
+# 7.5;8.6+PTX arch list.
+FROM m2/detectron2:cu124-torch251
+
+# Mask2Former has no tagged releases and its last commit is from May 2022, so
+# the pin is the final upstream commit. Verified 2026-11-23 in the built image:
+# the deformable-attention op passed the seven checks of its own test.py that
+# finish within 600 s (forward equality in double and float; numerical
+# gradients at D=30, 32, 64, 71, 1025). The D=2048 and D=3096 gradient checks
+# take hours and were not run. A Swin-T instance-segmentation training step ran
+# in bf16 against this commit and base in a test build on 2026-11-22.
+ARG MASK2FORMER_REF=9b0651c6c1d5b3af2e6da0589b719c514ec0d69a
+RUN git clone https://github.com/facebookresearch/Mask2Former.git /opt/Mask2Former \
+    && cd /opt/Mask2Former && git checkout ${MASK2FORMER_REF}
+
+# The multi-scale deformable attention CUDA op. There is no GPU during
+# `docker build`; FORCE_CUDA=1 (inherited) makes its setup.py compile anyway,
+# for every arch in TORCH_CUDA_ARCH_LIST. --no-build-isolation so it links
+# against the torch already in the image.
+RUN cd /opt/Mask2Former/mask2former/modeling/pixel_decoder/ops \
+    && pip install --no-cache-dir --no-build-isolation .
+
+# What Mask2Former's requirements.txt lists that the base image lacks
+# (measured: scipy, shapely and timm are already present).
+RUN pip install --no-cache-dir cython h5py submitit scikit-image
+
+# Mask2Former is not a pip package; it is imported from the clone.
+ENV PYTHONPATH=/opt/Mask2Former \
+    MASK2FORMER_ROOT=/opt/Mask2Former
+
+# Fail the build, not a run: numpy still <2, the op importable, the config hook
+# importable (torch first: the op links against its libc10.so). The op's
+# numerical test needs a GPU and runs after the build.
+RUN python -c "import numpy, sys; v=numpy.__version__; sys.exit(0 if int(v.split('.')[0])<2 else f'numpy {v} >= 2')" \
+    && python -c "import torch, MultiScaleDeformableAttention; from mask2former import add_maskformer2_config; print('mask2former OK')"
+
+WORKDIR /workspace

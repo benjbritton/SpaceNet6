@@ -1,0 +1,6 @@
+{
+  "_note": "Which W&B project each experiment family logs to. An experiment declares its key; the key resolves here. See src/detlab/wandb_registry.py for precedence and for why the registry beats the environment.",
+  "_entity": "benjbritton-geoai",
+  "projects": {},
+  "_spacenet6_note": "No project is registered for the spacenet6 key yet: every reported run used --no-wandb. Until one is added, a W&B run needs --project."
+}
