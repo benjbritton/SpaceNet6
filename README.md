@@ -6,8 +6,8 @@ a satellite camera and by airborne synthetic aperture radar (SAR) — and scores
 each once on held-out ground. FA26 Independent Study, Benjamin Jay Britton.
 
 Radar matters for mapping because it sees through cloud and at night. It also
-records the world by geometry and material rather than colour: buildings appear
-as bright lines where their walls face the sensor, lean towards it, and change
+records the world by geometry and material rather than color: buildings appear
+as bright lines where their walls face the sensor, lean toward it, and change
 appearance with the direction they were imaged from. The question here is how
 much of the photograph's skill radar can reach, and whether the photograph can
 help — fused into the input, or used only during training as a teacher.
@@ -15,7 +15,7 @@ help — fused into the input, or used only during training as a teacher.
 ![Each arm's predictions on one validation tile](posts/figures/fig_sn6_arms.png)
 
 *Predictions on one validation tile at each arm's tune-chosen cut-off. Green:
-matched a labelled footprint; red: matched nothing; yellow: missed. Imagery
+matched a labeled footprint; red: matched nothing; yellow: missed. Imagery
 and footprints: SpaceNet 6, CC BY-SA 4.0.*
 
 ## Results
@@ -64,9 +64,9 @@ Mask2Former Swin-T, the same recipe for every arm, one seed each:
 ## How the arms differ
 
 All four start from COCO-trained Mask2Former weights; only the first layer
-changes, built by a fixed rule from the pretrained colour filters:
+changes, built by a fixed rule from the pretrained color filters:
 
-- **Optical:** B, G, R from the colour filters, NIR from their mean.
+- **Optical:** B, G, R from the color filters, NIR from their mean.
 - **SAR:** the SpaceNet 6 baseline's display convention, R = HH, G = VV,
   B = (HV + VH)/2. South-looking strips are rotated 180° so every tile shares
   one look direction.
@@ -75,18 +75,18 @@ changes, built by a fixed rule from the pretrained colour filters:
 - **Distillation:** a SAR student trained alongside a frozen copy of arm 1 that
   sees the optical bands of the same tile. 1×1 adapters map the student's
   backbone stages (res3–res5, λ 1.0) and pixel-decoder features (λ 0.5) onto
-  the teacher's, compared after per-channel standardisation. The teacher is
+  the teacher's, compared after per-channel standardization. The teacher is
   dropped at inference.
 
 ## Directions this repository is set up for
 
 - **Multi-look SAR.** Each building appears in about ten radar strips from two
   directions; combining them is untried.
-- **Polarisation.** The four bands follow the documented order HH, HV, VH, VV,
+- **Polarization.** The four bands follow the documented order HH, HV, VH, VV,
   but HV and VH correlate weakly (r 0.30–0.44) where reciprocity predicts near
   identity. Settling the order, then testing polarimetric features, is open.
 - **Later fusion,** after each sensor has its own branch, which tests whether
-  layover (radar returns displaced towards the sensor) is what early fusion
+  layover (radar returns displaced toward the sensor) is what early fusion
   pays for.
 - **X-1 v2.** The controller's safety envelope, not its signal, kept it from
   cutting the learning rate; a revised envelope can be re-tested on the same
@@ -97,7 +97,7 @@ changes, built by a fixed rule from the pretrained colour filters:
 
 | Path | What it is |
 |---|---|
-| `src/detlab/datasets/spacenet6.py` | dataset registration, band normalisation, the paired-sensor mapper |
+| `src/detlab/datasets/spacenet6.py` | dataset registration, band normalization, the paired-sensor mapper |
 | `src/detlab/models/swin_nch.py` | N-channel Swin-T stem and the per-sensor stem conventions |
 | `src/detlab/distill.py` | arm 3: teacher wrapper, adapters, distillation losses |
 | `src/detlab/x1.py`, `study_hooks.py` | the X-1 controller, per-step log, fixed-tile probe |
@@ -163,11 +163,11 @@ byte-identical to what arm 3 hashed; arms 1, 2 and 4 ran earlier versions of
 extends. Arm 1 is the cosine seed 0 run of the schedule study, and the reported
 validation passes ran `score_at_threshold.py` from `outputs/arms/`.
 
-## Licence and data
+## License and data
 
 Code and written record: MIT (`LICENSE`). SpaceNet 6 ([Shermeyer et al.
 2020](https://arxiv.org/abs/2004.06500)) is by SpaceNet Partners under CC BY-SA
 4.0; the figures in `posts/figures/` are derived from its imagery and labels
-and carry that licence. No trained weights are released, since they would carry
+and carry that license. No trained weights are released, since they would carry
 the ShareAlike obligation. `NOTICE` lists the attribution, the tracked files
 that describe the dataset, and the third-party terms.

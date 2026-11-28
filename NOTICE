@@ -1,12 +1,12 @@
 NOTICE
 ======
 
-Scope of the MIT licence, and the terms carried by everything this project
+Scope of the MIT license, and the terms carried by everything this project
 depends on or derives from. The MIT grant in LICENSE is deliberately narrow;
 this file says what it does and does not reach.
 
 
-WHAT THE MIT LICENCE COVERS
+WHAT THE MIT LICENSE COVERS
 ---------------------------
 
 The code and the written record authored in this repository:
@@ -55,7 +55,7 @@ Four figures rendered from the dataset are tracked, and are not covered by the
 MIT grant:
 
     posts/figures/fig_sn6_tile.png    one validation tile: optical, SAR
-                                      composite, labelled footprints
+                                      composite, labeled footprints
     posts/figures/fig_sn6_pols.png    the same tile's four SAR bands
     posts/figures/fig_sn6_looks.png   the same ground in a north-looking and a
                                       south-looking SAR strip
@@ -90,4 +90,4 @@ build or run time.
 **Shared code.** src/detlab/trainer.py, wandb_writer.py, wandb_registry.py,
 spacenet_f1.py and datasets/geojson_to_coco.py are copied from
 github.com/benjbritton/geoai-detection, by the same author under the same MIT
-licence. geojson_to_coco.py here adds an optional ids_out argument.
+license. geojson_to_coco.py here adds an optional ids_out argument.
