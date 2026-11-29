@@ -18,6 +18,10 @@ help — fused into the input, or used only during training as a teacher.
 matched a labeled footprint; red: matched nothing; yellow: missed. Imagery
 and footprints: SpaceNet 6, CC BY-SA 4.0.*
 
+The full write-up, for readers new to SAR or SpaceNet (what a radar image
+records, how the exercise was designed, and what it shows), is the
+[lab report](posts/SpaceNet6_OpticalSAR_M2_report_112826v1.md).
+
 ## Results
 
 Mask2Former Swin-T, the same recipe for every arm, one seed each:
@@ -108,6 +112,7 @@ changes, built by a fixed rule from the pretrained color filters:
 | `configs/` | model configs, split membership, band statistics |
 | `docker/` | detectron2 base image and the Mask2Former layer |
 | `docs/` | the locked specifications and their addenda |
+| `posts/SpaceNet6_OpticalSAR_M2_report_112826v1.md` | the lab report, and its figures in `posts/figures/` |
 | `LAB_NOTEBOOK.md` | the dated record of the work: process, decisions and results |
 
 ## Reproducing
