@@ -2,7 +2,7 @@
 
 *Training one instance-segmentation model four ways on Rotterdam — from a satellite photograph, from airborne radar, from radar taught by the photograph, and from both at once — to find out what a second sensor adds, and what it takes to measure that fairly.*
 
-Benjamin Jay Britton · FA26 Independent Study · draft v1, 2026-11-28 · Code: [github.com/benjbritton/SpaceNet6](https://github.com/benjbritton/SpaceNet6)
+Benjamin Jay Britton · FA26 Independent Study · 2026-11-28 · Code: [github.com/benjbritton/SpaceNet6](https://github.com/benjbritton/SpaceNet6)
 
 ---
 
