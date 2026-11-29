@@ -108,6 +108,7 @@ changes, built by a fixed rule from the pretrained color filters:
 | `configs/` | model configs, split membership, band statistics |
 | `docker/` | detectron2 base image and the Mask2Former layer |
 | `docs/` | the locked specifications and their addenda |
+| `LAB_NOTEBOOK.md` | the dated record of the work: process, decisions and results |
 
 ## Reproducing
 

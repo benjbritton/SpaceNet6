@@ -17,6 +17,7 @@ The code and the written record authored in this repository:
     docker/             image definitions and environment lock
     docs/               the locked specs and their addenda
     README.md
+    LAB_NOTEBOOK.md
 
 
 WHAT IT DOES NOT COVER
